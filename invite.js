@@ -13,8 +13,6 @@ document.querySelectorAll('.reveal').forEach(el=>{if(el.getBoundingClientRect().
 function fashion(men){$('.crop').classList.toggle('men',men);$('#fashion').textContent=men?'Костюмы':'Платья';$('#toggle').textContent=men?'Посмотреть платья':'Посмотреть костюмы'}
 $('#inspire').onclick=()=>{fashion(false);$('dialog').showModal()};$('#close').onclick=()=>$('dialog').close();
 $('#toggle').onclick=()=>fashion(!$('.crop').classList.contains('men'));
-const endpoint='https://nrvaytivxprhccvgyukq.supabase.co/rest/v1/wedding_guests';
-const key='sb_publishable_AeNG4pO8oCzHx0ZnY0KeMg_vu-Ock0a';
 const form=$('#rsvp'),send=$('#send'),err=$('#error');
 const attendanceLabels={both:'ЗАГС и банкет',registry:'только ЗАГС',dinner:'банкет',no:'не приду'};
 function show(id,on){
@@ -34,7 +32,7 @@ form.addEventListener('change',sync);window.addEventListener('pageshow',sync);sy
 const googleEndpoint='https://script.google.com/macros/s/AKfycbxGoOPbi7yfdapQfDs_VIdoLegTgZJ9GHG_rho4W60APxWEbJ0derzvr9TumF1tZtg/exec';
 function sheetAnswer(fields){
  const name=fields.get('guest').trim(),a=fields.get('attendance');
- if(!name||name.length>200)return 'Укажите имя и фамилию до 200 символов.';
+ if(!name||name.length>120)return 'Укажите имя и фамилию до 120 символов.';
  if(!Object.hasOwn(attendanceLabels,a))return 'Выберите вариант участия.';
  const data={guest_name:name,attendance_type:attendanceLabels[a],
    with_children:a==='no'?null:fields.get('kids')==='Да',
@@ -66,37 +64,13 @@ async function saveSheet(data){
    data.meal,data.drinks.join(', '),[...data.wine_color,...data.wine_sweetness].join(', '),
    data.allergies&&'Аллергия — '+data.allergies].filter(Boolean).join('\n');
 }
-const testSheets=new URLSearchParams(location.search).get('rsvp')==='sheets';
-function prepare(fields){
- const name=fields.get('guest').trim(),a=fields.get('attendance');
- if(!name)return 'Укажите имя и фамилию.';
- const data={guest_name:name+' · '+attendanceLabels[a]+(fields.get('kids')==='Да'?' (с детьми)':''),attending:a!=='no',meal:null,drink:null};
- if(a==='both'||a==='dinner'){
- const drinks=fields.getAll('drink'),colors=fields.getAll('color'),sweet=fields.getAll('sweet');
- if(!drinks.length)return 'Выберите хотя бы один напиток.';
- if(drinks.includes('Вино')){
- if(!colors.length||!sweet.length)return 'Выберите цвет и сладость вина.';
- drinks[drinks.indexOf('Вино')]='Вино ('+colors.join(', ')+' / '+sweet.join(', ')+')';
- }
- const allergy=fields.get('allergy'),detail=fields.get('food')?.trim();
- if(allergy==='Да'&&!detail)return 'Укажите аллерген или выберите «Сообщу лично».';
- data.meal=fields.get('meal')+' · Аллергия — '+(allergy==='Да'?detail:allergy);
- data.drink=drinks.join(', ');
- }
- return data;
-}
 form.addEventListener('submit',async e=>{
  e.preventDefault();if(send.disabled)return;
- const data=(testSheets?sheetAnswer:prepare)(new FormData(form));
+ const data=sheetAnswer(new FormData(form));
  if(typeof data==='string'){err.textContent=data;err.scrollIntoView({block:'center'});return}
  send.disabled=true;send.textContent='Отправляем…';err.textContent='';
  try{
- if(testSheets)await saveSheet(data);
- else{
- const response=await fetch(endpoint,{method:'POST',headers:{apikey:key,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(data)});
- if(!response.ok)throw Error();
- $('#summary').textContent=[data.guest_name,data.meal,data.drink].filter(Boolean).join('\n');
- }
+ await saveSheet(data);
  $('#form-card').hidden=true;$('#done').hidden=false;$('#done').scrollIntoView({block:'center'});
  }catch{err.textContent='Не удалось подтвердить отправку. Проверьте соединение или свяжитесь с нами.'}
  finally{send.disabled=false;send.textContent='Отправить ответ'}
