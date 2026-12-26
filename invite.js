@@ -31,6 +31,42 @@ function sync(){
  err.textContent='';
 }
 form.addEventListener('change',sync);window.addEventListener('pageshow',sync);sync();
+const googleEndpoint='https://script.google.com/macros/s/AKfycbxGoOPbi7yfdapQfDs_VIdoLegTgZJ9GHG_rho4W60APxWEbJ0derzvr9TumF1tZtg/exec';
+function sheetAnswer(fields){
+ const name=fields.get('guest').trim(),a=fields.get('attendance');
+ if(!name||name.length>200)return 'Укажите имя и фамилию до 200 символов.';
+ if(!Object.hasOwn(attendanceLabels,a))return 'Выберите вариант участия.';
+ const data={guest_name:name,attendance_type:attendanceLabels[a],
+   with_children:a==='no'?null:fields.get('kids')==='Да',
+   meal:'',drinks:[],wine_color:[],wine_sweetness:[],allergies:''};
+ if(a==='both'||a==='dinner'){
+   data.meal=fields.get('meal');
+   data.drinks=fields.getAll('drink');
+   if(!data.drinks.length)return 'Выберите хотя бы один напиток.';
+   if(data.drinks.includes('Вино')){
+     data.wine_color=fields.getAll('color');
+     data.wine_sweetness=fields.getAll('sweet');
+     if(!data.wine_color.length||!data.wine_sweetness.length)return 'Выберите цвет и сладость вина.';
+   }
+   const allergy=fields.get('allergy');
+   data.allergies=allergy==='Да'?fields.get('food')?.trim():allergy;
+   if(!data.allergies)return 'Укажите аллерген или выберите «Сообщу лично».';
+ }
+ return data;
+}
+async function saveSheet(data){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),30000);
+ try{
+   const response=await fetch(googleEndpoint,{method:'POST',credentials:'omit',
+     headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(data),signal:controller.signal});
+   if(!response.ok||(await response.json()).success!==true)throw Error();
+ }finally{clearTimeout(timeout)}
+ $('#summary').textContent=[data.guest_name,data.attendance_type+(data.with_children?' (с детьми)':''),
+   data.meal,data.drinks.join(', '),[...data.wine_color,...data.wine_sweetness].join(', '),
+   data.allergies&&'Аллергия — '+data.allergies].filter(Boolean).join('\n');
+}
+const testSheets=new URLSearchParams(location.search).get('rsvp')==='sheets';
 function prepare(fields){
  const name=fields.get('guest').trim(),a=fields.get('attendance');
  if(!name)return 'Укажите имя и фамилию.';
@@ -51,13 +87,16 @@ function prepare(fields){
 }
 form.addEventListener('submit',async e=>{
  e.preventDefault();if(send.disabled)return;
- const data=prepare(new FormData(form));
+ const data=(testSheets?sheetAnswer:prepare)(new FormData(form));
  if(typeof data==='string'){err.textContent=data;err.scrollIntoView({block:'center'});return}
  send.disabled=true;send.textContent='Отправляем…';err.textContent='';
  try{
+ if(testSheets)await saveSheet(data);
+ else{
  const response=await fetch(endpoint,{method:'POST',headers:{apikey:key,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(data)});
  if(!response.ok)throw Error();
  $('#summary').textContent=[data.guest_name,data.meal,data.drink].filter(Boolean).join('\n');
+ }
  $('#form-card').hidden=true;$('#done').hidden=false;$('#done').scrollIntoView({block:'center'});
  }catch{err.textContent='Не удалось подтвердить отправку. Проверьте соединение или свяжитесь с нами.'}
  finally{send.disabled=false;send.textContent='Отправить ответ'}
