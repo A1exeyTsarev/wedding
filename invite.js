@@ -10,9 +10,41 @@ tick();setInterval(tick,1000);
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
 const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('waiting');io.unobserve(e.target)}}));
 document.querySelectorAll('.reveal').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight)el.classList.add('waiting');io.observe(el)})}
-function fashion(men){$('.crop').classList.toggle('men',men);$('#fashion').textContent=men?'Костюмы':'Платья';$('#toggle').textContent=men?'Посмотреть платья':'Посмотреть костюмы'}
-$('#inspire').onclick=()=>{fashion(false);$('dialog').showModal()};$('#close').onclick=()=>$('dialog').close();
-$('#toggle').onclick=()=>fashion(!$('.crop').classList.contains('men'));
+function initLooks(){
+ const dialog=$('dialog'), gallery=$('.crop');
+ const types=[...dialog.querySelectorAll('.looks-switch button')], pictures=[...gallery.querySelectorAll('img')];
+ let kind=0, pages=[0,0], start=null;
+ function display(direction=0){
+  types.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===kind)));
+  const current=pictures[kind*2+pages[kind]];
+  pictures.forEach(pic=>pic.hidden=pic!==current);
+  $('#number').textContent=(pages[kind]+1)+' из 2';
+  if(direction && current.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+   current.animate([{transform:'translateX('+direction*14+'%)',opacity:.25},{transform:'translateX(0)',opacity:1}],{duration:270,easing:'ease-out'});
+ }
+ function turn(direction){pages[kind]=(pages[kind]+direction+2)%2;display(direction)}
+ types.forEach((button,i)=>button.onclick=()=>{kind=i;display()});
+ $('#prev').onclick=()=>turn(-1);
+ $('#next').onclick=()=>turn(1);
+ dialog.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}
+ });
+ gallery.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0){start=null;return}
+  start={id:e.pointerId,x:e.clientX,y:e.clientY};
+  gallery.setPointerCapture(e.pointerId);
+ });
+ gallery.addEventListener('pointercancel',()=>start=null);
+ gallery.addEventListener('pointerup',e=>{
+  if(!start||start.id!==e.pointerId)return;
+  const dx=e.clientX-start.x,dy=e.clientY-start.y;
+  start=null;
+  if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)*1.3)turn(dx<0?1:-1)
+ });
+ $('#inspire').onclick=()=>{kind=0;pages=[0,0];display();dialog.showModal()};
+ $('#close').onclick=()=>dialog.close();
+}
+initLooks();
 const form=$('#rsvp'),send=$('#send'),err=$('#error');
 const attendanceLabels={both:'ЗАГС и банкет',registry:'только ЗАГС',dinner:'банкет',no:'не приду'};
 function show(id,on){

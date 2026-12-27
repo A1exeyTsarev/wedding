@@ -1,5 +1,8 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#27321c"><meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="rings.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="rings.png" sizes="180x180">
 <title>Настенька и Лёша · 19 мая 2027</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Настенька и Лёша · 19 мая 2027">
@@ -12,7 +15,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://a1exeytsarev.github.io/wedding-test/invitation.jpg">
 <link rel="image_src" href="https://a1exeytsarev.github.io/wedding-test/invitation.jpg">
-<link rel="stylesheet" href="style.css?v=spring27">
+<link rel="stylesheet" href="style.css?v=rings27">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap">
 </head><body>
 <header><div class="cover">
@@ -42,7 +45,22 @@
 <div aria-hidden="true" class="lily left edge5"></div><section class="dress paper"><div class="flourish">❦</div><h2>Дресс-код</h2><p>Будем рады, если вы выберете для праздника мягкие пастельные оттенки. Белый оставим для невесты.</p>
 <div class="palette" role="img" aria-label="Пыльная роза, нежно-розовый, персиковый, шалфейный и какао"><b></b><b></b><b></b><b></b><b></b></div><img loading="lazy" src="looks.webp" alt="Акварельные примеры платьев и костюмов">
 <button id="inspire">Вдохновиться</button></section>
-<dialog aria-labelledby="fashion"><button id="close" aria-label="Закрыть">×</button><h2 id="fashion"></h2><div class="crop"><img class="gowns" src="gowns.webp" alt="Пять новых образов с платьями"><img class="suits" src="suits.webp" alt="Пять новых образов с костюмами"></div><button id="toggle"></button></dialog>
+<dialog aria-labelledby="fashion">
+<button id="close" aria-label="Закрыть">×</button>
+<h2 id="fashion">Дресс-код</h2>
+<div class="looks-switch" role="group" aria-label="Выберите образы">
+<button aria-pressed="true">Платья</button><button aria-pressed="false">Костюмы</button>
+</div>
+<div class="crop">
+<img src="dresses-one.webp" alt="Платья, первая подборка" draggable="false">
+<img src="dresses-two.webp" alt="Платья, вторая подборка" draggable="false" hidden>
+<img src="suits.webp" alt="Костюмы, первая подборка" draggable="false" hidden>
+<img src="suits-two.webp" alt="Костюмы, вторая подборка" draggable="false" hidden>
+</div>
+<div class="pager"><button id="prev" aria-label="Предыдущая подборка">←</button>
+<span id="number" aria-live="polite" aria-atomic="true">1 из 2</span>
+<button id="next" aria-label="Следующая подборка">→</button></div>
+</dialog>
 <div aria-hidden="true" class="lily right edge6"></div><section id="answer" class="paper"><div class="flourish">❦</div><h2>Анкета гостя</h2><p>Пожалуйста, дайте нам знать о своих планах до 19 марта.</p>
 <section class="card" id="form-card">
 <form id="rsvp">
@@ -55,4 +73,4 @@
 </section><div aria-hidden="true" class="lily left edge7"></div><div class="last-photo"><canvas class="lace" aria-hidden="true"></canvas><div><img class="end" src="sea.webp" width="1280" height="960" loading="lazy" alt="Мы на закате у моря"></div></div>
 <div aria-hidden="true" class="lily right edge8"></div><section class="floral clock"><h2 id="until">До встречи через…</h2><div id="timer"></div><p>С любовью,</p><h3>Настенька и Лёша</h3></section>
 <div aria-hidden="true" class="lily left edge9"></div><footer>Санкт-Петербург · 19 мая 2027</footer></main>
-<script src="invite.js?v=sheets-9730691"></script></body></html>
+<script src="invite.js?v=rings27"></script></body></html>

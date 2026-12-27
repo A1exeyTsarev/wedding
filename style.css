@@ -74,9 +74,15 @@ main{overflow:clip}
 
 .journey img.newlyweds{background:none;height:auto;object-fit:contain;display:block}
 
-.crop .suits,.crop.men .gowns{display:none}
-.crop.men .suits{display:block}
-dialog{max-height:94svh;overflow:auto;overscroll-behavior:contain}
-dialog .crop{margin-bottom:1em}
-dialog .crop img{max-height:56svh;object-fit:contain}
+dialog{max-height:94svh;overflow:auto;overscroll-behavior:contain;padding:32px 12px 15px;border-radius:12px}
+dialog h2{font-size:clamp(2.4rem,7vw,3.8rem);margin-bottom:12px}
+dialog .crop{margin:18px auto 8px;touch-action:pan-y pinch-zoom;user-select:none}
+dialog .crop img{max-height:51svh;object-fit:contain;aspect-ratio:3/2}
+dialog .crop img[hidden]{display:none}
+.looks-switch,.pager{display:flex;align-items:center;justify-content:center;gap:12px}
+.looks-switch button,.pager button{background:transparent;color:var(--olive);border:1px solid #45503266;min-height:44px;border-radius:32px;padding:0 16px}
+.looks-switch button{font:500 clamp(15px,3vw,18px) Georgia,serif;text-transform:none;letter-spacing:.02em;min-width:35%}
+.looks-switch [aria-pressed=true],.pager button:hover{background:var(--olive);color:var(--cream)}
+.pager button{width:44px;padding:0;font:24px/1 Georgia,serif;letter-spacing:0}
+#number{min-width:68px;font:17px Georgia,serif}
 .journey li:first-child>div{line-height:1.28}
