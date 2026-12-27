@@ -27,7 +27,7 @@ li:nth-child(2) .sketch{background-position:100% 0}li:nth-child(3) .sketch{backg
 .cover>img:first-child,.end{height:auto}
 .cover .portrait{background:#374827;object-position:50% 35%}
 .names h1{font-size:9.5cqi}
-.place .reg-title{font:400 2.15rem/1.26 Georgia,"Times New Roman",serif;letter-spacing:.13em;padding-left:.13em}
+.place h3{font:400 2.15rem/1.26 G,Georgia,serif;letter-spacing:.065em;padding-left:.065em}
 .journey li{mix-blend-mode:multiply}
 .sketch{mix-blend-mode:normal}
 .letter,.dress,.last-photo{background:radial-gradient(ellipse at 42% 34%,#586442,#38472d 86%);color:var(--cream)}
@@ -71,3 +71,5 @@ main{overflow:clip}
 .edge9{--rise:-77%;--size:33%}
 @media(min-width:850px){.edge0{--rise:-19%}}
 @media(max-width:849px){main{overflow:visible}body{overflow-x:clip}html{overflow-x:clip}main{clip-path:inset(-18vw 0 0 0)}}
+
+.journey img.newlyweds{background:none;height:auto;object-fit:contain;display:block}
